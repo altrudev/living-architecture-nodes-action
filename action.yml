@@ -47,6 +47,8 @@ outputs:
     description: "healthy, warning, or failed for the configured basic CI policy."
   verification_scope:
     description: "Verification scope executed by this Action."
+  dirty_detection:
+    description: "EXECUTED, UNAVAILABLE (no commit range could be compared, e.g. a shallow checkout) or NOT_REQUESTED."
   semantic_architecture_status:
     description: "Semantic architecture verification status. The Free Action reports NOT_VERIFIED."
   missing_required_count:

@@ -12,7 +12,7 @@ function runGit(args, cwd) {
       stdio: ['ignore', 'pipe', 'ignore']
     }).trim();
   } catch (_) {
-    return '';
+    return null; // failed (e.g. commit missing from a shallow checkout), unlike an empty diff
   }
 }
 
@@ -30,31 +30,33 @@ function getEventBaseSha() {
   }
 }
 
+const lines = (output) => output
+  .split(/\r?\n/)
+  .map((line) => toPosixPath(line.trim()))
+  .filter(Boolean);
+
+// Returns { files, basis }. basis says what the files were compared against:
+// 'pull-request-base' | 'base-branch' | 'previous-commit' | 'working-tree' | 'none'.
+// 'working-tree' and 'none' mean no commit range could be compared (e.g. a shallow checkout).
 function getChangedFiles(workspace) {
   const baseSha = getEventBaseSha();
   const candidates = [];
 
-  if (baseSha) candidates.push([`${baseSha}...HEAD`]);
-  if (process.env.GITHUB_BASE_REF) candidates.push([`origin/${process.env.GITHUB_BASE_REF}...HEAD`]);
-  candidates.push(['HEAD~1', 'HEAD']);
+  if (baseSha) candidates.push(['pull-request-base', [`${baseSha}...HEAD`]]);
+  if (process.env.GITHUB_BASE_REF) candidates.push(['base-branch', [`origin/${process.env.GITHUB_BASE_REF}...HEAD`]]);
+  candidates.push(['previous-commit', ['HEAD~1', 'HEAD']]);
 
-  for (const candidate of candidates) {
-    const output = runGit(['diff', '--name-only', ...candidate], workspace);
-    if (output) {
-      return output
-        .split(/\r?\n/)
-        .map((line) => toPosixPath(line.trim()))
-        .filter(Boolean);
-    }
+  for (const [basis, range] of candidates) {
+    const output = runGit(['diff', '--name-only', ...range], workspace);
+    if (output !== null) return { files: lines(output), basis };
   }
 
   const status = runGit(['status', '--porcelain'], workspace);
-  if (!status) return [];
-
-  return status
-    .split(/\r?\n/)
-    .map((line) => toPosixPath(line.slice(3).trim()))
-    .filter(Boolean);
+  if (status === null) return { files: [], basis: 'none' };
+  return {
+    files: status.split(/\r?\n/).map((line) => toPosixPath(line.slice(3).trim())).filter(Boolean),
+    basis: 'working-tree'
+  };
 }
 
 module.exports = {

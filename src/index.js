@@ -32,6 +32,10 @@ async function main() {
   writeOutput('diagnostic_markdown', path.relative(config.workspace, exports.markdownPath));
 
   if (config.writeSummary) writeStepSummary(renderMarkdownSummary(safeCheck));
+  writeOutput('dirty_detection', safeCheck.verification.dirtyDetection.status);
+  if (safeCheck.verification.dirtyDetection.status === 'UNAVAILABLE') {
+    warning('Dirty-node check skipped: no commit range could be compared. Use actions/checkout with fetch-depth: 0.');
+  }
 
   if (safeCheck.status === 'healthy') notice('Living Architecture Nodes basic CI checks healthy: ' + safeCheck.healthScore + '/100');
   else if (safeCheck.status === 'warning') warning('Living Architecture Nodes basic CI warnings detected: ' + safeCheck.healthScore + '/100');

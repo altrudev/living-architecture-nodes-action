@@ -25,19 +25,25 @@ function shouldFail(failOn, result) {
     case 'never': return false;
     case 'missing-required': return result.missingRequired.length > 0;
     case 'missing-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0;
-    case 'dirty-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0 || result.dirtyNodes.length > 0;
-    case 'warnings': return result.healthScore < 100 || result.orphanNodes.length > 0;
+    case 'dirty-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0 || result.dirtyNodes.length > 0 || driftUnknown(result);
+    case 'warnings': return result.healthScore < 100 || result.orphanNodes.length > 0 || driftUnknown(result);
     default: return result.missingRequired.length > 0;
   }
 }
 
-function detectDirtyNodes(config, scan) {
-  if (!config.changedOnly) return [];
+// In CI a check that could not compare commits must not report "0 dirty nodes" as if it had.
+function driftUnknown(result) {
+  return Boolean(result.verification && result.verification.dirtyDetection &&
+    result.verification.dirtyDetection.status === 'UNAVAILABLE');
+}
 
-  const changedFiles = getChangedFiles(config.workspace);
+function detectDirtyNodes(config, scan) {
+  if (!config.changedOnly) return { dirtyNodes: [], basis: 'not-requested' };
+
+  const { files: changedFiles, basis } = getChangedFiles(config.workspace);
   const changedSet = new Set(changedFiles);
 
-  return changedFiles
+  const dirtyNodes = changedFiles
     .filter((changedPath) => isSourceFile(changedPath, config.sourceExtensions))
     .map((sourcePath) => {
       const absolute = path.join(config.workspace, sourcePath);
@@ -46,12 +52,15 @@ function detectDirtyNodes(config, scan) {
     })
     .filter((entry) => !changedSet.has(entry.nodePath))
     .filter((entry) => scan.sourceMappings.some((mapping) => mapping.sourcePath === entry.sourcePath && mapping.nodeExists));
+  return { dirtyNodes, basis };
 }
 
 function checkRepository(config, scan) {
   const missingRequired = scan.requiredArtifacts.filter((artifact) => !artifact.exists).map((artifact) => artifact.path);
   const missingNodes = scan.sourceMappings.filter((mapping) => !mapping.nodeExists);
-  const dirtyNodes = detectDirtyNodes(config, scan);
+  const { dirtyNodes, basis } = detectDirtyNodes(config, scan);
+  const inCi = process.env.GITHUB_ACTIONS === 'true' || config.ci === true;
+  const unavailable = config.changedOnly && (basis === 'none' || (inCi && basis === 'working-tree'));
   const orphanNodes = scan.orphanNodes;
   const healthScore = computeHealthScore({ missingRequired, missingNodes, dirtyNodes, orphanNodes });
 
@@ -74,8 +83,15 @@ function checkRepository(config, scan) {
         'required-artifacts',
         'node-coverage',
         'orphan-nodes',
-        ...(config.changedOnly ? ['changed-file-node-drift'] : [])
+        ...(config.changedOnly && !unavailable ? ['changed-file-node-drift'] : [])
       ],
+      dirtyDetection: {
+        status: !config.changedOnly ? 'NOT_REQUESTED' : (unavailable ? 'UNAVAILABLE' : 'EXECUTED'),
+        basis,
+        reason: unavailable
+          ? 'No commit range could be compared (shallow checkout?). Use actions/checkout with fetch-depth: 0.'
+          : null
+      },
       semanticArchitecture: {
         status: 'NOT_VERIFIED',
         executed: false,
@@ -86,7 +102,8 @@ function checkRepository(config, scan) {
 
   result.shouldFail = shouldFail(config.failOn, result);
   result.status = statusForScore(healthScore, result.shouldFail);
+  if (unavailable && result.status === 'healthy') result.status = 'warning';
   return result;
 }
 
-module.exports = { checkRepository, computeHealthScore, shouldFail };
+module.exports = { checkRepository, computeHealthScore, shouldFail, driftUnknown };

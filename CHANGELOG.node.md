@@ -1,5 +1,12 @@
 # CHANGELOG.node.md — Living Architecture Nodes Action
 
+
+## Unreleased — 2026-12-21 DDC audit
+
+- Shallow checkouts no longer pass silently: dirty-node detection reports EXECUTED / UNAVAILABLE / NOT_REQUESTED (new output `dirty_detection`), fails `dirty-nodes`/`warnings` policies when UNAVAILABLE in CI, and warns to use `fetch-depth: 0`.
+- A failed git diff is told apart from an empty one.
+- New test/drift-basis.test.js (5 tests with real git repositories).
+- Affected nodes: src/git.js, src/checker.js, src/client-data.js, src/summary.js, src/index.js, action.yml.
 ## 2026-09-29 — v0.1.3 licensing/client-data/security release
 
 ### Licensing / IP

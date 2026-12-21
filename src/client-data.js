@@ -28,6 +28,11 @@ function sanitizeCheckForOutput(check = {}) {
       checksExecuted: check.verification && Array.isArray(check.verification.checksExecuted)
         ? check.verification.checksExecuted.slice()
         : [],
+      dirtyDetection: {
+        status: check.verification && check.verification.dirtyDetection ? check.verification.dirtyDetection.status : 'NOT_REQUESTED',
+        basis: check.verification && check.verification.dirtyDetection ? check.verification.dirtyDetection.basis : 'not-requested',
+        reason: check.verification && check.verification.dirtyDetection ? check.verification.dirtyDetection.reason : null
+      },
       semanticArchitecture: {
         status: check.verification && check.verification.semanticArchitecture
           ? check.verification.semanticArchitecture.status

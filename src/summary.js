@@ -35,7 +35,10 @@ function renderMarkdownSummary(check) {
   lines.push('- Node files found: ' + check.nodeFileCount);
   lines.push('- Missing required artifacts: ' + check.missingRequired.length);
   lines.push('- Missing nodes: ' + check.missingNodes.length);
-  lines.push('- Dirty nodes: ' + check.dirtyNodes.length);
+  lines.push('- Dirty nodes: ' + check.dirtyNodes.length +
+    (check.verification.dirtyDetection && check.verification.dirtyDetection.status === 'UNAVAILABLE'
+      ? ' (**not checked**: no commit range to compare; use `fetch-depth: 0` in actions/checkout)'
+      : ''));
   lines.push('- Orphan nodes: ' + check.orphanNodes.length);
   lines.push('');
 
@@ -94,7 +97,8 @@ function renderConsoleSummary(check) {
     'Nodes: ' + check.nodeFileCount,
     'Missing required: ' + check.missingRequired.length,
     'Missing nodes: ' + check.missingNodes.length,
-    'Dirty nodes: ' + check.dirtyNodes.length,
+    'Dirty nodes: ' + check.dirtyNodes.length +
+      (check.verification.dirtyDetection && check.verification.dirtyDetection.status === 'UNAVAILABLE' ? ' (NOT CHECKED: no commit range; use fetch-depth: 0)' : ''),
     'Orphan nodes: ' + check.orphanNodes.length
   ].join('\n');
 }

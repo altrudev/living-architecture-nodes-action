@@ -18,3 +18,8 @@ v0.1.3 security/privacy candidate.
 ## Regression triggers
 
 Raw checker/scanner state reaches the GitHub step summary, action.yml outputs diverge, or semantic NOT_VERIFIED is silently upgraded to a pass.
+
+## 2026-12-21 — DDC audit (unreleased)
+
+- New output dirty_detection; warning annotation when the dirty check was skipped.
+- Before: with actions/checkout's default fetch-depth 1, a stale node passed as healthy 100/100 even with fail_on: dirty-nodes.

@@ -18,3 +18,8 @@ v0.1.3 candidate.
 ## Regression triggers
 
 Workspace identity enters the result, score is presented as semantic proof, semantic status changes without a verifier, or paid entitlement logic enters the Free checker.
+
+## 2026-12-21 — DDC audit (unreleased)
+
+- verification.dirtyDetection (EXECUTED / UNAVAILABLE / NOT_REQUESTED + basis). In CI, no comparable commit range = UNAVAILABLE: fails dirty-nodes and warnings policies, never shown healthy.
+- Before: with actions/checkout's default fetch-depth 1, a stale node passed as healthy 100/100 even with fail_on: dirty-nodes.
