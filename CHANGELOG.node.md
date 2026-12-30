@@ -3,7 +3,7 @@
 ## 2026-12-30 — v0.1.4 candidate: "could not look" is not "nothing wrong"
 
 - git.js, checker.js, config.js, client-data.js, summary.js and index.js changed together: the dirty check now has a state of its own.
-- Not published. v0, v0.1 and v0.1.3 are untouched.
+- Published and verified on Marketplace the same day. v0 and v0.1 moved after that, each cloned fresh: 29/29 tests, 0 npm vulnerabilities.
 
 ## 2026-09-29 — v0.1.3 licensing/client-data/security release
 

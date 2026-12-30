@@ -2,10 +2,10 @@
 
 ## Current verified Marketplace release
 
-Living Architecture Nodes Check **v0.1.3** is the current immutable release verified live in GitHub Marketplace.
+Living Architecture Nodes Check **v0.1.4** is the current immutable release verified live in GitHub Marketplace.
 
-- exact tag: `v0.1.3`
-- release commit: `d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b`
+- exact tag: `v0.1.4`
+- release commit: `12bd19e13267cca4eabe16b47953d3504341876e`
 - Marketplace: **verified live / Latest**
 - pricing: **Free**
 - categories: **code-quality**, **utilities**
@@ -17,14 +17,14 @@ The exact tag must not move.
 The moving compatibility aliases have been advanced to the same verified release commit:
 
 ```text
-v0.1 → d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b
-v0   → d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b
+v0.1 → 12bd19e13267cca4eabe16b47953d3504341876e
+v0   → 12bd19e13267cca4eabe16b47953d3504341876e
 ```
 
 Each alias was cloned independently after movement and passed:
 
 - Action self-check: 100/100;
-- product/security tests: 12/12;
+- product/security tests: 29/29;
 - npm audit: 0 vulnerabilities;
 - release gate: verified.
 

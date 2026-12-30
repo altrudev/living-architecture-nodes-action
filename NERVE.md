@@ -2,13 +2,13 @@
 
 ## Current state
 
-**v0.1.3 is LIVE and VERIFIED in GitHub Marketplace.**
+**v0.1.4 is LIVE and VERIFIED in GitHub Marketplace.**
 
 Verified immutable release commit:
 
-`d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b`
+`12bd19e13267cca4eabe16b47953d3504341876e`
 
-**v0.1 and v0 now resolve to the same verified v0.1.3 commit.**
+**v0.1 and v0 now resolve to the same verified v0.1.4 commit.**
 
 ## Cascade map
 
@@ -30,7 +30,7 @@ Verified immutable release commit:
 | `scripts/release-check.js` | merge/tag/Marketplace/alias movement | Promotion gate |
 | `release/marketplace-manifest.json` | release state/aliases/license/security | Machine source of truth |
 
-## v0.1.4 candidate — not published
+## v0.1.4 — promoted live 2026-12-30
 
 Pattern to watch: a check that cannot run must say so. Shallow history, a subfolder workspace and accented names each made the dirty check report 0.
 

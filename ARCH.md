@@ -103,12 +103,12 @@ Exact tags are immutable.
 Current live release:
 
 ```text
-v0.1.2 → c7d44c31bb7631d8aec357b94803d89246555e7e
+v0.1.4 → 12bd19e13267cca4eabe16b47953d3504341876e
 v0.1   → same verified commit
 v0     → same verified commit
 ```
 
-v0.1.3 is a candidate until the merged commit passes Frequency, the immutable release is published through GitHub Marketplace, the public listing is verified, and only then are moving aliases advanced.
+The next release is a candidate until the merged commit passes every check, the release is published on GitHub Marketplace and the listing is verified. Only then do the aliases move.
 
 ## Known limits
 

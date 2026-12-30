@@ -8,7 +8,7 @@ Best-effort changed-file detection using local git metadata and GitHub event met
 
 - invokes the local git executable with execFileSync;
 - never invokes a shell;
-- uses only bounded diff/status commands;
+- uses only bounded diff, rev-parse and ls-files commands;
 - performs no git fetch/push or remote network operation;
 - returns relative changed-file paths only.
 

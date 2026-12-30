@@ -1,5 +1,9 @@
 # Product Roadmap — Living Architecture Nodes Action
 
+## v0.1.4 — live, a check that could not look says so
+
+Verified live in GitHub Marketplace on 2026-12-30. v0.1 and v0 point to it.
+
 ## v0.1.3 — live licensing, privacy, and security baseline
 
 Candidate work completed in this line:
@@ -16,7 +20,7 @@ Candidate work completed in this line:
 - private vulnerability reporting;
 - zero npm runtime dependencies.
 
-v0.1.3 is now verified live in GitHub Marketplace. v0.1 and v0 point to the same immutable verified release commit.
+v0.1.3 was verified live on 2026-09-29 and replaced by v0.1.4.
 
 ## v0.2.x — better Free CI intelligence
 
@@ -25,7 +29,6 @@ Candidate work:
 - configuration file support;
 - monorepo path filters;
 - language/framework mapping presets;
-- better first-commit and shallow-history behavior;
 - optional SARIF export after a separate privacy/schema review;
 - richer PR-friendly summaries without repository write permission.
 
