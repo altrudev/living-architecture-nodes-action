@@ -20,7 +20,7 @@ inputs:
     required: false
     default: "missing-required"
   changed_only:
-    description: "When true, dirty-node detection focuses on changed files in the pull request or commit range."
+    description: "When true, dirty-node detection compares the files changed in the pull request or push with their nodes. When false, that check is off."
     required: false
     default: "true"
   source_extensions:
@@ -54,7 +54,9 @@ outputs:
   missing_node_count:
     description: "Number of source files without matching .node.md files."
   dirty_node_count:
-    description: "Number of changed source files whose matching .node.md file was not changed."
+    description: "Number of changed source files whose matching .node.md file was not changed. Empty when that was not checked."
+  dirty_check:
+    description: "checked, unknown (earlier commits were not available), or off (changed_only is false)."
   diagnostic_json:
     description: "Path to client-safe local diagnostic JSON export."
   diagnostic_markdown:

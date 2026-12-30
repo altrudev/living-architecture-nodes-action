@@ -19,6 +19,10 @@ function sanitizeCheckForOutput(check = {}) {
     missingRequired: Array.isArray(check.missingRequired) ? check.missingRequired.slice() : [],
     missingNodes: Array.isArray(check.missingNodes) ? check.missingNodes.map(sanitizePathPair) : [],
     dirtyNodes: Array.isArray(check.dirtyNodes) ? check.dirtyNodes.map(sanitizePathPair) : [],
+    dirtyCheck: {
+      status: check.dirtyCheck ? check.dirtyCheck.status : 'unknown',
+      reason: check.dirtyCheck ? check.dirtyCheck.reason : 'The dirty-node check did not report.'
+    },
     orphanNodes: Array.isArray(check.orphanNodes) ? check.orphanNodes.slice() : [],
     healthScore: check.healthScore,
     status: check.status,
@@ -45,7 +49,7 @@ function sanitizeCheckForOutput(check = {}) {
 
 function createDiagnosticPayload(config, check) {
   return {
-    schema: 'living-architecture-nodes-action-diagnostic@0.1.3',
+    schema: 'living-architecture-nodes-action-diagnostic@0.1.4',
     generatedAt: new Date().toISOString(),
     configuration: {
       mode: config.mode,

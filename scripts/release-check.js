@@ -67,14 +67,15 @@ if (!action.includes('verification_scope:')) failures.push('verification_scope o
 if (!action.includes('semantic_architecture_status:')) failures.push('semantic_architecture_status output is missing');
 if (!action.includes('client-safe local diagnostic')) failures.push('action metadata must describe client-safe diagnostics');
 
-if (pkg.version !== manifest.live_release.version) failures.push('package version and live release version differ');
-if (pkg.version !== '0.1.3' || manifest.live_release.tag !== 'v0.1.3') failures.push('v0.1.3 live release identity drifted');
+const candidate = manifest.candidate_release;
+if (pkg.version !== (candidate || manifest.live_release).version) failures.push('package version is neither the candidate nor the live release');
+if (manifest.live_release.tag !== 'v0.1.3') failures.push('v0.1.3 live release identity drifted');
 if (pkg.license !== 'SEE LICENSE IN LICENSE') failures.push('package license field must point explicitly to LICENSE');
 if (Object.keys(pkg.dependencies || {}).length !== 0) failures.push('runtime npm dependencies must remain zero');
 
 const lock = JSON.parse(text('package-lock.json') || '{}');
 if (lock.lockfileVersion !== 3) failures.push('package-lock.json must use lockfileVersion 3');
-if (lock.packages?.['']?.version !== '0.1.3') failures.push('package-lock root version must equal 0.1.3');
+if (lock.packages?.['']?.version !== pkg.version) failures.push('package-lock root version must equal the package version');
 if (Object.keys(lock.packages?.['']?.dependencies || {}).length !== 0) failures.push('package-lock root runtime dependencies must remain zero');
 
 if (manifest.schema_version !== 2) failures.push('Marketplace manifest schema must be 2');
@@ -86,7 +87,9 @@ if (manifest.live_release?.tag !== 'v0.1.3') failures.push('current live Marketp
 if (manifest.live_release?.commit !== 'd1a4dbdefa0ce0b177e8f0835219a8625ec2db1b') failures.push('verified live release commit drifted');
 if (manifest.live_release?.marketplace_verified !== true) failures.push('current live release must remain verified');
 
-if (manifest.candidate_release !== null) failures.push('candidate_release must be null after v0.1.3 promotion');
+if (candidate && (candidate.tag !== 'v' + candidate.version || candidate.published !== false)) failures.push('candidate_release must name its own tag and be marked unpublished');
+if (candidate && !text('CHANGELOG.md').includes('## ' + candidate.version)) failures.push('CHANGELOG.md does not describe the candidate');
+if (!text('src/client-data.js').includes('diagnostic@' + pkg.version)) failures.push('diagnostic schema version drifted');
 if (manifest.promotion_evidence?.marketplace_latest_verified !== true) failures.push('live Marketplace latest verification must be recorded');
 if (manifest.promotion_evidence?.alias_v0_1_clone_verified !== true || manifest.promotion_evidence?.alias_v0_clone_verified !== true) failures.push('both floating aliases must be independently clone-verified');
 if (manifest.promotion_evidence?.tests_per_alias !== 12) failures.push('alias promotion evidence must record 12 tests per alias');
@@ -255,6 +258,7 @@ if (failures.length) {
 }
 
 console.log('LAN GitHub Marketplace live release check: VERIFIED');
+if (candidate) console.log('Candidate: ' + candidate.tag + ', not published');
 console.log('Live release: ' + manifest.live_release.tag + ' @ ' + manifest.live_release.commit);
 console.log('Marketplace latest verification: VERIFIED');
 console.log('Compatibility aliases: v0.1 and v0 VERIFIED at the live release commit');

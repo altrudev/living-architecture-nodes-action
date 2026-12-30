@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4
+
+Candidate, not published. The dirty-node check no longer reports 0 when it could not look.
+
+- A checkout without earlier commits now gives a warning, and fails under `fail_on: dirty-nodes` or `warnings`. It used to report 100/100.
+- Changed files are found when `workspace` is a folder inside the repository, and when names have accents or spaces. Both were missed.
+- A push with several commits is compared from the commit before the push, not only its last commit.
+- A misspelled `fail_on`, `mode`, `changed_only` or `write_summary` stops the run. A misspelled `fail_on` used to fall back to `missing-required`.
+- `fail_on: dirty-nodes` with `changed_only: false` is refused, because the check would be off.
+- New output `dirty_check`; `dirty_node_count` is empty when nothing was counted.
+- The scanner is tested against the public protocol's conformance cases.
+
 ## 0.1.3
 
 Licensing, client-data, and self-security hardening.

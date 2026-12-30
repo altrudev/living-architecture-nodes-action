@@ -20,3 +20,7 @@ Security/privacy baseline for v0.1.3.
 ## Regression triggers
 
 Adding fields without privacy review, exporting workspace/repository identifiers, exposing full inventories, or bypassing redaction.
+
+## Recent mutation, 2026-12-30
+
+v0.1.4: dirtyCheck added to the allowlist.

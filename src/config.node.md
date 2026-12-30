@@ -18,3 +18,7 @@ v0.1.2 Marketplace candidate with canonical workspace/export authority resolutio
 ## Regression triggers
 
 Path escape, input/default drift from action.yml, or reintroduction of raw license data.
+
+## Recent mutation, 2026-12-30
+
+v0.1.4: a misspelled choice or true/false value stops the run.

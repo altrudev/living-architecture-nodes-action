@@ -30,6 +30,10 @@ Verified immutable release commit:
 | `scripts/release-check.js` | merge/tag/Marketplace/alias movement | Promotion gate |
 | `release/marketplace-manifest.json` | release state/aliases/license/security | Machine source of truth |
 
+## v0.1.4 candidate — not published
+
+Pattern to watch: a check that cannot run must say so. Shallow history, a subfolder workspace and accented names each made the dirty check report 0.
+
 ## v0.1.3 Frequency hardening — promoted live
 
 - Added a separate Marketplace EULA and explicit proprietary source-available license model.

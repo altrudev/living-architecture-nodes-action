@@ -19,6 +19,12 @@ function renderList(items, renderItem) {
   return items.map((item) => '- ' + (renderItem ? renderItem(item) : escapeMarkdownText(item))).join('\n') + '\n';
 }
 
+/** The number of dirty nodes, or a plain statement that nobody looked. Zero is only shown when it was counted. */
+function dirtyCount(check) {
+  if (!check.dirtyCheck || check.dirtyCheck.status === 'checked') return String(check.dirtyNodes.length);
+  return 'not checked. ' + check.dirtyCheck.reason;
+}
+
 function renderMarkdownSummary(check) {
   const lines = [];
   lines.push('# Living Architecture Nodes Diagnostic Summary');
@@ -35,7 +41,7 @@ function renderMarkdownSummary(check) {
   lines.push('- Node files found: ' + check.nodeFileCount);
   lines.push('- Missing required artifacts: ' + check.missingRequired.length);
   lines.push('- Missing nodes: ' + check.missingNodes.length);
-  lines.push('- Dirty nodes: ' + check.dirtyNodes.length);
+  lines.push('- Dirty nodes: ' + escapeMarkdownText(dirtyCount(check)));
   lines.push('- Orphan nodes: ' + check.orphanNodes.length);
   lines.push('');
 
@@ -51,7 +57,8 @@ function renderMarkdownSummary(check) {
 
   lines.push('## Dirty node risks');
   lines.push('');
-  lines.push(renderList(check.dirtyNodes, (item) =>
+  if (check.dirtyCheck && check.dirtyCheck.status !== 'checked') lines.push('- Not checked. ' + escapeMarkdownText(check.dirtyCheck.reason) + '\n');
+  else lines.push(renderList(check.dirtyNodes, (item) =>
     escapeMarkdownText(item.sourcePath) + ' changed without matching node update ' + escapeMarkdownText(item.nodePath)
   ));
 
@@ -67,6 +74,8 @@ function renderMarkdownSummary(check) {
     lines.push('- Add missing .node.md companion files for source modules.');
   } else if (check.dirtyNodes.length > 0) {
     lines.push('- Review changed source files and update the matching .node.md diagnostic/dynamic layers.');
+  } else if (check.dirtyCheck && check.dirtyCheck.status === 'unknown') {
+    lines.push('- Let the workflow see earlier commits, so changed files can be compared.');
   } else {
     lines.push('- No immediate architecture-memory blockers detected.');
   }
@@ -94,7 +103,7 @@ function renderConsoleSummary(check) {
     'Nodes: ' + check.nodeFileCount,
     'Missing required: ' + check.missingRequired.length,
     'Missing nodes: ' + check.missingNodes.length,
-    'Dirty nodes: ' + check.dirtyNodes.length,
+    'Dirty nodes: ' + dirtyCount(check),
     'Orphan nodes: ' + check.orphanNodes.length
   ].join('\n');
 }

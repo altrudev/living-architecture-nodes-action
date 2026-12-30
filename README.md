@@ -104,7 +104,7 @@ For highest supply-chain assurance, pin third-party Actions and this Action to a
 | `workspace` | repository root | Repository-relative subdirectory to scan. It cannot escape `GITHUB_WORKSPACE`. |
 | `mode` | `check` | `check` or `export`; both run validation and write local reports. |
 | `fail_on` | `missing-required` | `never`, `missing-required`, `missing-nodes`, `dirty-nodes`, or `warnings`. |
-| `changed_only` | `true` | Focus dirty-node detection on changed source files. |
+| `changed_only` | `true` | Compare the source files changed in the pull request or push with their nodes. `false` switches this check off, and can't be combined with `fail_on: dirty-nodes`. |
 | `source_extensions` | common source extensions | Comma-separated source extensions to scan. |
 | `exclude_dirs` | generated/vendor folders | Comma-separated folder names to ignore. |
 | `export_path` | `.lan-action` | Workspace-relative diagnostic output folder. |
@@ -120,7 +120,8 @@ For highest supply-chain assurance, pin third-party Actions and this Action to a
 | `semantic_architecture_status` | `NOT_VERIFIED` for the Free Action. |
 | `missing_required_count` | Missing required root artifacts. |
 | `missing_node_count` | Source files missing companion nodes. |
-| `dirty_node_count` | Changed source files without matching node updates. |
+| `dirty_node_count` | Changed source files without matching node updates. Empty when not checked. |
+| `dirty_check` | `checked`, `unknown` (earlier commits were not available) or `off`. |
 | `diagnostic_json` | Path to local JSON diagnostic output. |
 | `diagnostic_markdown` | Path to local Markdown diagnostic output. |
 
@@ -142,7 +143,7 @@ Diagnostics are written through private temporary files followed by atomic same-
 
 ## Git history
 
-Changed-file drift checks work best with:
+The changed-file check needs earlier commits, so check out with:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -150,7 +151,9 @@ Changed-file drift checks work best with:
     fetch-depth: 0
 ```
 
-Shallow history can reduce the available comparison range.
+Without them the Action says the check was not possible and reports `warning`. With `fail_on: dirty-nodes` or `warnings` it fails, because it can't tell whether the nodes are up to date.
+
+A misspelled value for `fail_on`, `mode`, `changed_only` or `write_summary` also stops the run.
 
 ## Product and licensing boundary
 

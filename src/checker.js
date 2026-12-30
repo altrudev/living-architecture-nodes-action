@@ -14,30 +14,35 @@ function computeHealthScore({ missingRequired, missingNodes, dirtyNodes, orphanN
   return Math.max(0, Math.min(100, score));
 }
 
-function statusForScore(score, hasFailure) {
+function statusForScore(score, hasFailure, dirtyCheck = { status: 'checked' }) {
   if (hasFailure || score < 70) return 'failed';
-  if (score < 90) return 'warning';
+  if (score < 90 || dirtyCheck.status === 'unknown') return 'warning';
   return 'healthy';
 }
 
 function shouldFail(failOn, result) {
+  const notKnown = Boolean(result.dirtyCheck) && result.dirtyCheck.status === 'unknown';
   switch (failOn) {
     case 'never': return false;
     case 'missing-required': return result.missingRequired.length > 0;
     case 'missing-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0;
-    case 'dirty-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0 || result.dirtyNodes.length > 0;
-    case 'warnings': return result.healthScore < 100 || result.orphanNodes.length > 0;
-    default: return result.missingRequired.length > 0;
+    case 'dirty-nodes': return result.missingRequired.length > 0 || result.missingNodes.length > 0 || result.dirtyNodes.length > 0 || notKnown;
+    case 'warnings': return result.healthScore < 100 || result.orphanNodes.length > 0 || notKnown;
+    default: throw new Error('Unknown fail_on: ' + failOn);
   }
 }
 
 function detectDirtyNodes(config, scan) {
-  if (!config.changedOnly) return [];
+  if (!config.changedOnly) {
+    return { check: { status: 'off', reason: 'changed_only is false.' }, dirtyNodes: [] };
+  }
 
-  const changedFiles = getChangedFiles(config.workspace);
+  const changed = getChangedFiles(config.workspace);
+  if (!changed.known) return { check: { status: 'unknown', reason: changed.reason }, dirtyNodes: [] };
+  const changedFiles = changed.files;
   const changedSet = new Set(changedFiles);
 
-  return changedFiles
+  const dirtyNodes = changedFiles
     .filter((changedPath) => isSourceFile(changedPath, config.sourceExtensions))
     .map((sourcePath) => {
       const absolute = path.join(config.workspace, sourcePath);
@@ -46,12 +51,13 @@ function detectDirtyNodes(config, scan) {
     })
     .filter((entry) => !changedSet.has(entry.nodePath))
     .filter((entry) => scan.sourceMappings.some((mapping) => mapping.sourcePath === entry.sourcePath && mapping.nodeExists));
+  return { check: { status: 'checked', reason: '' }, dirtyNodes };
 }
 
 function checkRepository(config, scan) {
   const missingRequired = scan.requiredArtifacts.filter((artifact) => !artifact.exists).map((artifact) => artifact.path);
   const missingNodes = scan.sourceMappings.filter((mapping) => !mapping.nodeExists);
-  const dirtyNodes = detectDirtyNodes(config, scan);
+  const { check: dirtyCheck, dirtyNodes } = detectDirtyNodes(config, scan);
   const orphanNodes = scan.orphanNodes;
   const healthScore = computeHealthScore({ missingRequired, missingNodes, dirtyNodes, orphanNodes });
 
@@ -64,6 +70,7 @@ function checkRepository(config, scan) {
     missingRequired,
     missingNodes,
     dirtyNodes,
+    dirtyCheck,
     orphanNodes,
     healthScore,
     status: 'healthy',
@@ -74,7 +81,7 @@ function checkRepository(config, scan) {
         'required-artifacts',
         'node-coverage',
         'orphan-nodes',
-        ...(config.changedOnly ? ['changed-file-node-drift'] : [])
+        ...(dirtyCheck.status === 'checked' ? ['changed-file-node-drift'] : [])
       ],
       semanticArchitecture: {
         status: 'NOT_VERIFIED',
@@ -85,7 +92,7 @@ function checkRepository(config, scan) {
   };
 
   result.shouldFail = shouldFail(config.failOn, result);
-  result.status = statusForScore(healthScore, result.shouldFail);
+  result.status = statusForScore(healthScore, result.shouldFail, dirtyCheck);
   return result;
 }
 

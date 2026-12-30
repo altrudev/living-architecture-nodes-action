@@ -18,3 +18,7 @@ v0.1.3 candidate.
 ## Regression triggers
 
 Workspace identity enters the result, score is presented as semantic proof, semantic status changes without a verifier, or paid entitlement logic enters the Free checker.
+
+## Recent mutation, 2026-12-30
+
+v0.1.4: carries dirtyCheck (checked, unknown, off). Unknown can't be healthy, and fails under dirty-nodes and warnings.

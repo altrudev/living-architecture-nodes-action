@@ -30,3 +30,7 @@ v0.1.3 live Marketplace baseline.
 ## Regression trigger
 
 Any failed release check blocks future release promotion, exact-tag creation, or compatibility-alias movement.
+
+## Recent mutation, 2026-12-30
+
+Accepts one unpublished candidate next to the live release. The live release identity stays fixed.

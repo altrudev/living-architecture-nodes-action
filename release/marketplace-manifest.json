@@ -18,7 +18,11 @@
     "commit": "d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b",
     "marketplace_verified": true
   },
-  "candidate_release": null,
+  "candidate_release": {
+    "version": "0.1.4",
+    "tag": "v0.1.4",
+    "published": false
+  },
   "compatibility_aliases": {
     "v0.1": "d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b",
     "v0": "d1a4dbdefa0ce0b177e8f0835219a8625ec2db1b",

@@ -19,3 +19,7 @@ v0.1.3 candidate.
 ## Regression triggers
 
 Raw unsanitized paths reach the summary, Markdown injection becomes possible, or verification wording overclaims assurance.
+
+## Recent mutation, 2026-12-30
+
+v0.1.4: says "not checked" with the reason instead of 0.

@@ -27,12 +27,14 @@ async function main() {
   writeOutput('semantic_architecture_status', safeCheck.verification.semanticArchitecture.status);
   writeOutput('missing_required_count', safeCheck.missingRequired.length);
   writeOutput('missing_node_count', safeCheck.missingNodes.length);
-  writeOutput('dirty_node_count', safeCheck.dirtyNodes.length);
+  writeOutput('dirty_node_count', safeCheck.dirtyCheck.status === 'checked' ? safeCheck.dirtyNodes.length : '');
+  writeOutput('dirty_check', safeCheck.dirtyCheck.status);
   writeOutput('diagnostic_json', path.relative(config.workspace, exports.jsonPath));
   writeOutput('diagnostic_markdown', path.relative(config.workspace, exports.markdownPath));
 
   if (config.writeSummary) writeStepSummary(renderMarkdownSummary(safeCheck));
 
+  if (safeCheck.dirtyCheck.status === 'unknown') warning('Changed files could not be compared with their nodes. ' + safeCheck.dirtyCheck.reason);
   if (safeCheck.status === 'healthy') notice('Living Architecture Nodes basic CI checks healthy: ' + safeCheck.healthScore + '/100');
   else if (safeCheck.status === 'warning') warning('Living Architecture Nodes basic CI warnings detected: ' + safeCheck.healthScore + '/100');
   else error('Living Architecture Nodes basic CI policy failed: ' + safeCheck.healthScore + '/100');
@@ -41,6 +43,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  error(err && err.stack ? err.stack : String(err));
+  error(err && err.message ? err.message : String(err));
   process.exitCode = 1;
 });
