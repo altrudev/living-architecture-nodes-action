@@ -10,8 +10,8 @@ Deterministic Frequency gate for the **live GitHub Marketplace release state** a
 - Action name, branding, Node 24 runtime, entrypoint, and outputs;
 - no raw paid-license input;
 - package/live release version synchronization;
-- immutable v0.1.3 live release identity;
-- v0.1/v0 compatibility aliases recorded at the exact verified v0.1.3 commit;
+- immutable v0.1.4 live release identity;
+- v0.1/v0 compatibility aliases recorded at the exact verified v0.1.4 commit;
 - live Marketplace verification and alias clone evidence;
 - Free product boundary;
 - EULA / proprietary source-available licensing / trademark / contribution / Customer Content ownership controls;
@@ -25,7 +25,7 @@ Deterministic Frequency gate for the **live GitHub Marketplace release state** a
 
 ## Current state
 
-v0.1.3 live Marketplace baseline.
+v0.1.4 live Marketplace baseline.
 
 ## Regression trigger
 
@@ -34,3 +34,4 @@ Any failed release check blocks future release promotion, exact-tag creation, or
 ## Recent mutation, 2026-12-30
 
 Accepts one unpublished candidate next to the live release. The live release identity stays fixed.
+v0.1.4 recorded as the live release, 29 tests per alias.
