@@ -77,7 +77,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -89,10 +89,11 @@ jobs:
 
       - name: Upload diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: living-architecture-diagnostics
           path: .lan-action/
+          include-hidden-files: true
 ```
 
 For highest supply-chain assurance, pin third-party Actions and this Action to an exact verified release tag or full commit SHA.
@@ -146,7 +147,7 @@ Diagnostics are written through private temporary files followed by atomic same-
 The changed-file check needs earlier commits, so check out with:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
   with:
     fetch-depth: 0
 ```
