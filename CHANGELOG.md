@@ -2,7 +2,7 @@
 
 ## 0.1.4
 
-Candidate, not published. The dirty-node check no longer reports 0 when it could not look.
+The dirty-node check no longer reports 0 when it could not look.
 
 - A checkout without earlier commits now gives a warning, and fails under `fail_on: dirty-nodes` or `warnings`. It used to report 100/100.
 - Changed files are found when `workspace` is a folder inside the repository, and when names have accents or spaces. Both were missed.
